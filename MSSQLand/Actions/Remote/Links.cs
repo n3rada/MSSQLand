@@ -21,6 +21,15 @@ namespace MSSQLand.Actions.Remote
         {
             Logger.Info($"Retrieving Linked SQL Servers");
 
+            if (databaseContext.UserService.IsAdmin())
+            {
+                Logger.Success("Current login is sysadmin. All configured linked servers are visible.");
+            }
+            else
+            {
+                Logger.Warning("Only linked servers visible to the current login are returned.");
+            }
+
             DataTable resultTable = GetLinkedServers(databaseContext);
 
             if (resultTable.Rows.Count == 0)
@@ -50,8 +59,6 @@ namespace MSSQLand.Actions.Remote
                     Logger.WarningNested("SQL Authentication logins cannot use these mappings.");
                 }
             }
-
-            Logger.Warning("Only returns the linked servers that user has visibility into.");
 
             return resultTable;
         }
